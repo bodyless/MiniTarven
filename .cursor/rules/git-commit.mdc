@@ -1,0 +1,54 @@
+---
+description: 禁止在 dev 或 master 上改代码和提交；从 dev 拉开发子分支，确认后 squash 合入 dev
+alwaysApply: true
+---
+
+# Git 分支与提交
+
+只在本地操作。不要执行 `git push`，也不要配置或操作远端。
+
+`dev` 和 `master` 是集成分支，不是工作分支。`HEAD` 在这两条上时，禁止改代码，也禁止 `git commit`。用户说「提交」不能当成可以在 `dev` 上提交。`dev` 本身不是「这次开发的子分支」。
+
+仓库里还没有 `dev` 时，从当前 `master` 建立它。每次开发先从 `dev` 拉一条子分支，分支名用这次改动的简短英文描述。同一项开发留在这条子分支上，不要中途再开分支。
+
+```
+git checkout dev
+git checkout -b <branch-name>
+```
+
+若改动已经落在 `dev` 上但还没提交，用 `git checkout -b <branch-name>` 把未提交的改动带走，再在子分支上提交。不要先在 `dev` 上 commit。
+
+## 何时提交
+
+提交只进入当前开发子分支。下面两点都满足后才提交：
+
+1. 相关测试已经跑完，且没有失败。
+2. 用户明确确认本次改动无误、可以提交。
+
+测试未跑、测试未通过，或用户尚未确认时，不要自行 commit。确认提交不等于确认合并。
+
+## 合并回 dev
+
+用户明确确认可以合并之后，才把该子分支 squash 到 `dev`，在 `dev` 上形成一条普通提交。把子分支上各次提交说明里的条目按时间顺序接成一个列表，从 `1` 重新编号。说明里只保留这些条目，不要写入 `Merge branch ...` 或 `Squashed commit of the following`。
+
+```
+git checkout dev
+git merge --squash <branch-name>
+git commit -m "<整合后的编号列表>"
+```
+
+不要把 `dev` 合并进 `master`。这一步只由人工完成。
+
+## 提交说明
+
+每条变更单独一行，从 `1` 开始编号。一行只写一件事；除最后一行外以分号结尾，最后一行以句号结尾。
+
+```
+1. Fixed issues: struct of UIBase not initialized, cmake build fail;
+2. VPath of resource added;
+3. ConsoleOverlay added for runtime command input.
+```
+
+- 说明用英文，写清改了什么。
+- 同一类的多处修复可以写在同一条里，用逗号分开，如第 1 条。
+- 不要用 `feat:` / `fix:` 前缀或一段长摘要代替这个列表。

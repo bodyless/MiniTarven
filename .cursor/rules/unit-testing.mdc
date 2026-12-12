@@ -1,0 +1,34 @@
+---
+description: 功能/修复必须补测；全量与单文件 flutter test 派发子代理，主会话只收 PASSED 或失败用例名与断言差
+alwaysApply: true
+---
+
+# 单元测试门禁
+
+## 目录约定
+
+- **唯一测试根目录**：仓库根下的 `test/`
+- Flutter 默认**不会**把 `test/` 打进 App 包；禁止把用例放到 `lib/` 或 `assets/`
+- 命名：`test/<主题>_test.dart`（例：`md_inline_test.dart`、`live_block_ops_test.dart`）
+- 工具型生成脚本若需 `flutter test` 驱动，可放 `tool/`，但**功能回归用例仍归 `test/`**
+
+## 完成定义（Definition of Done）
+
+每次**新功能**、**优化**或 **bug 修复**完成后，在宣告完成前必须同时满足：
+
+1. **新增或更新**对应单元测试（覆盖本次行为与关键回归点；禁止只改产品代码不补测）
+2. **全量跑测**通过：
+   - Windows：`.\scripts\run_unit_tests.ps1`
+   - macOS / Linux：`./scripts/run_unit_tests.sh`
+3. 脚本非 0 退出时：**不得**声称任务完成；继续改代码/测试并重跑，直到 `PASSED`
+
+## Agent 约束
+
+主会话**禁止**用 Shell 执行 `scripts/run_unit_tests` 或 `flutter test`（调试阶段单文件同样禁止）。这些命令的 stdout 不得进入主上下文。
+
+跑测一律按 `.cursor/skills/run-unit-tests/SKILL.md` 派发 `generalPurpose` 子代理。子代理最终消息只许：
+
+- 一行 `PASSED`，或
+- `FAILED`，加上失败用例名与断言差（Expected / Actual）
+
+主会话只凭该摘要改代码或宣告完成。非 `PASSED` 不得声称完成。调试可先派发 `flutter test test/<单文件>`；完成门禁仍是全量脚本。
