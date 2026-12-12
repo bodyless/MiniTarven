@@ -275,3 +275,9 @@ flutter test
 `flutter test` 覆盖世界书扫描、预设导入、角色卡 JSON / PNG、提示词组装、标签可视化、选项回复的个数、解析和提示词，以及 Windows 相对安卓多出来的那几条路径（文件由调用方覆盖写入、内容收在手机宽度、右键和长按打开同一菜单）。界面需要在安卓手机上看；Windows 用 `flutter run -d windows` 看同一套界面。
 
 改 Windows 兼容时不要动安卓已经走通的路径：存储权限、应用内文件夹列表、HyperOS 的 TextureView 补画都只在安卓上发生。`lib/platform/host.dart` 里的 `phoneColumnMaxWidth` 要和 `windows/runner/host_window.h` 的 `kPhoneColumnWidth` 一起改。Windows 导出必须由调用方把字节写进用户选的路径，因为 file_picker 的 Windows 实现会丢掉 `saveFile` 的 `bytes`；安卓仍是选择器自己写，只有文件缺失或为空时才补写。如果第一次生成 Windows 工程时找不到 `nuget.exe`，删掉 `build/windows` 再编一次。否则安装步骤会沿用中断时写下的默认目录，试图写到 `C:\Program Files`。
+
+## 许可
+
+Copyright 2026 ljj
+
+本仓库以 Apache License 2.0 授权，全文见 [LICENSE](LICENSE)。
